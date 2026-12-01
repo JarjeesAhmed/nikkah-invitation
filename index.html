@@ -41,6 +41,10 @@
     -webkit-font-smoothing: antialiased;
     -webkit-tap-highlight-color: transparent;
   }
+  /* decorative videos: never show the phone's own play button or controls, never take taps */
+  video { pointer-events: none; }
+  video::-webkit-media-controls, video::-webkit-media-controls-panel, video::-webkit-media-controls-start-playback-button,
+  video::-webkit-media-controls-overlay-play-button, video::-webkit-media-controls-play-button { display: none !important; -webkit-appearance: none !important; opacity: 0 !important; }
   .script { font-family: 'Parisienne', 'Segoe Script', cursive; font-weight: 400; }
 
   /* ---------- Ambient glow + progress ---------- */
@@ -321,7 +325,7 @@
 <!-- ============ COVER ============ -->
 <div id="cover">
   <div class="cover-bg">
-    <video autoplay muted loop playsinline preload="auto" poster="media/cover-bg.jpg" aria-hidden="true">
+    <video autoplay muted loop playsinline webkit-playsinline disablepictureinpicture disableremoteplayback preload="auto" poster="media/cover-bg.jpg" aria-hidden="true">
       <source src="media/cover-bg.mp4" type="video/mp4">
     </video>
   </div>
@@ -368,7 +372,7 @@
     <div class="card" id="cardFrame" data-card>
       <div class="card-in">
         <div class="scene" id="sceneBox"><i class="scene-fade" id="sceneFade"></i>
-          <video id="sceneVideo" muted loop playsinline preload="auto" poster="media/nikkah-scene.jpg" aria-label="Animated illustration of a Nikkah ceremony under a floral arch">
+          <video id="sceneVideo" muted loop playsinline webkit-playsinline disablepictureinpicture disableremoteplayback preload="auto" poster="media/nikkah-scene.jpg" aria-label="Animated illustration of a Nikkah ceremony under a floral arch">
             <source src="media/nikkah-scene.mp4" type="video/mp4">
           </video>
         </div>
@@ -425,7 +429,7 @@
   <!-- ============ DETAILS ============ -->
   <section class="date-sec">
     <div class="date-panel" data-card>
-      <video class="date-bg" id="dateVideo" muted loop playsinline preload="metadata" poster="media/date-bg.jpg" aria-hidden="true">
+      <video class="date-bg" id="dateVideo" muted loop playsinline webkit-playsinline disablepictureinpicture disableremoteplayback preload="metadata" poster="media/date-bg.jpg" aria-hidden="true">
         <source src="media/date-bg.mp4" type="video/mp4">
       </video>
       <div class="date-in">
@@ -687,10 +691,21 @@ function glideTo(el, ms) {
 let touched = false;
 ["wheel", "touchstart", "keydown"].forEach(ev => addEventListener(ev, () => { touched = true; }, { passive: true }));
 
+/* ---------- Phones in Low Power / data-saver mode block autoplay: start videos from a real touch ---------- */
+const coverVideo = document.querySelector(".cover-bg video");
+function kick(v) { if (v && v.paused && !reduced) { v.muted = true; const p = v.play(); if (p && p.catch) p.catch(() => {}); } }
+kick(coverVideo);
+["touchstart", "pointerdown", "click"].forEach(ev => addEventListener(ev, function first() {
+  kick(document.querySelector(".cover-bg video"));
+}, { passive: true, capture: true }));
+
 /* ---------- Open: envelope flies up, then the invitation unfolds ---------- */
 $("openBtn").addEventListener("click", () => {
   const cover = $("cover");
   cover.classList.add("go");
+  // this tap is a real gesture, so unlock every video now (the date video is paused again until it scrolls into view)
+  kick($("sceneVideo"));
+  if (!reduced) { const dv = $("dateVideo"); dv.muted = true; const pr = dv.play(); if (pr && pr.then) pr.then(() => dv.pause()).catch(() => {}); }
   setTimeout(() => {
     root.classList.remove("locked");
     document.querySelectorAll("[data-r], [data-card], [data-split], [data-write], [data-line]").forEach(el => { if (!el.closest("#cardText")) io.observe(el); });

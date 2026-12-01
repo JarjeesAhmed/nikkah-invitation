@@ -1,12 +1,11 @@
 /* ============================================================
-   GUEST LIST
-   One line per guest:   "slug": "Name shown on the invitation",
+   FALLBACK GUEST LIST
 
-   The slug is the short word you put at the end of the link:
-       index.html?g=hamid      ->  "Dear Uncle Hamid & Family"
+   The real guest list is the "Nikkah Guest List" Google Sheet
+   (column A = slug, column B = name). The site reads that sheet
+   every time someone opens their link.
 
-   Keep slugs short, lowercase, no spaces (use - if needed).
-   The three lines below are examples: replace them with your guests.
+   This file is only used if the sheet cannot be reached.
    ============================================================ */
 window.GUESTS = {
   "hamid":  "Uncle Hamid & Family",

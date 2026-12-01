@@ -82,6 +82,7 @@
   }
   .cover-text, .env-stage, .tap { position: relative; }
   .cover-text { transition: opacity .6s ease, transform .9s var(--ease); }
+  .cover-text.wait { opacity: 0; }
   .cover-text > * { animation: rise 1.3s var(--ease) both; }
   .cover-name { font-weight: 500; font-size: clamp(34px, 9.6vw, 58px); line-height: 1.12; color: var(--pine); margin: 10px auto 12px; max-width: 12em; text-wrap: balance; animation-delay: .12s; }
   .cover-sub { font-style: italic; color: var(--muted); font-size: 1.02em; text-wrap: balance; animation-delay: .24s; }
@@ -498,7 +499,7 @@
 <script src="guests.js"></script>
 <script>
 /* ============================================================
-   EVENT DETAILS  (guest names live in guests.js)
+   EVENT DETAILS  (guest names come from the Google Sheet)
    ============================================================ */
 const INVITE = {
   groom: "Jarjees Ahmed",
@@ -516,15 +517,42 @@ const $ = id => document.getElementById(id);
 const root = document.documentElement;
 const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-/* ---------- Guest from the link:  ?g=slug  (or #slug) ---------- */
+/* ---------- Guest from the link:  ?g=slug  (or #slug) ----------
+   Names come from the Google Sheet below (column A = slug, column B = name), read fresh on every visit.
+   guests.js is only a fallback for when the sheet cannot be reached. */
+const SHEET_ID = "1igCG8XGfM7_dPzUMxT6vvlZvZ2skAAmaE5LR5NdVFoc";
 const slug = (new URLSearchParams(location.search).get("g") || location.hash.slice(1) || "").trim().toLowerCase();
-const guests = window.GUESTS || {};
-const guest = Object.prototype.hasOwnProperty.call(guests, slug) ? String(guests[slug]) : "";
-if (guest) {
-  $("coverEyebrow").textContent = "A special invitation for";
-  $("coverName").textContent = guest;
-  $("dear").textContent = `Dear ${guest},`; $("dear").hidden = false;
-  document.title = `${guest} — you are invited to our Nikkah Ceremony`;
+const coverText = document.querySelector(".cover-text");
+function applyGuest(name) {
+  if (name) {
+    $("coverEyebrow").textContent = "A special invitation for";
+    $("coverName").textContent = name;
+    $("dear").textContent = `Dear ${name},`; $("dear").hidden = false;
+    document.title = `${name} — you are invited to our Nikkah Ceremony`;
+    dispatchEvent(new Event("resize"));           // the card re-measures now that a line was added
+  }
+  coverText.classList.remove("wait");
+}
+if (slug) {
+  coverText.classList.add("wait");                // hold the greeting until we know the name
+  const local = Object.prototype.hasOwnProperty.call(window.GUESTS || {}, slug) ? String(window.GUESTS[slug]) : "";
+  let settled = false;
+  const settle = name => { if (!settled) { settled = true; applyGuest(name); } };
+  window.__guestSheet = data => {
+    let found = "";
+    try {
+      for (const row of data.table.rows) {
+        const c = row.c || [], key = c[0] && c[0].v != null ? String(c[0].v).trim().toLowerCase() : "";
+        if (key === slug && c[1] && c[1].v != null) { found = String(c[1].v).trim(); break; }
+      }
+    } catch (err) {}
+    settle(found || local);
+  };
+  const tag = document.createElement("script");
+  tag.src = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:json;responseHandler:__guestSheet&headers=1&range=A:B&_=${Date.now()}`;
+  tag.onerror = () => settle(local);
+  document.head.appendChild(tag);
+  setTimeout(() => settle(local), 4000);          // slow or blocked: fall back rather than wait
 }
 
 /* ---------- Fill in the details ---------- */

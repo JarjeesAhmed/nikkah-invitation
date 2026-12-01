@@ -527,7 +527,7 @@ function applyGuest(name) {
   if (name) {
     $("coverEyebrow").textContent = "A special invitation for";
     $("coverName").textContent = name;
-    $("dear").textContent = `Dear ${name},`; $("dear").hidden = false;
+    $("dear").textContent = name; $("dear").hidden = false;
     document.title = `${name} — you are invited to our Nikkah Ceremony`;
     dispatchEvent(new Event("resize"));           // the card re-measures now that a line was added
   }

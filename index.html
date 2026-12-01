@@ -398,7 +398,6 @@
         </div>
         <div class="card-body" id="cardBody">
           <div class="card-text" id="cardText">
-            <p class="dear" id="dear" data-r style="--d:0s" hidden></p>
             <p class="lead" data-r style="--d:.1s">With the blessings of Allah and our families, you are warmly invited to the</p>
 
             <h1 class="title" data-split style="--d:.2s">Nikkah Ceremony</h1>
@@ -536,7 +535,6 @@ function applyGuest(name) {
   if (name) {
     $("coverEyebrow").textContent = "A special invitation for";
     $("coverName").textContent = name;
-    $("dear").textContent = name; $("dear").hidden = false;
     document.title = `${name} — you are invited to our Nikkah Ceremony`;
     dispatchEvent(new Event("resize"));           // the card re-measures now that a line was added
   }

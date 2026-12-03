@@ -607,7 +607,7 @@ if (slug) {
     settle(found || local, keys);
   };
   const tag = document.createElement("script");
-  tag.src = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:json;responseHandler:__guestSheet&headers=1&range=A:H&_=${Date.now()}`;
+  tag.src = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:json;responseHandler:__guestSheet&headers=1&range=A:J&_=${Date.now()}`;
   tag.onerror = () => settle(local);
   document.head.appendChild(tag);
   setTimeout(() => settle(local), 4000);          // slow or blocked: fall back rather than wait

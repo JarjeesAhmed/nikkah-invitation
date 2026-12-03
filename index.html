@@ -275,6 +275,19 @@
   .num .exit { transform: translateY(-105%); }
   .count small { display: block; margin-top: 8px; font-size: clamp(9.5px, 2.6vw, 12px); letter-spacing: .22em; text-transform: uppercase; color: var(--muted); }
 
+  /* ---------- Timeline (only for guests invited to more than one event) ---------- */
+  .tl { list-style: none; position: relative; text-align: left; margin: 0 auto; max-width: 460px; padding-left: 34px; display: grid; gap: clamp(16px, 4vw, 24px); }
+  .tl::before { content: ""; position: absolute; left: 9px; top: 14px; bottom: 14px; width: 1px; background: linear-gradient(180deg, transparent, var(--gold) 8%, var(--gold) 92%, transparent); }
+  .tl-item { position: relative; }
+  .tl-item::before { content: ""; position: absolute; left: -31px; top: 26px; width: 13px; height: 13px; transform: rotate(45deg); background: var(--gold); box-shadow: 0 0 0 4px var(--bg), 0 0 0 5px var(--gold-light); }
+  .tl-card { background: rgba(255,250,241,.92); border: 1px solid var(--gold-light); border-radius: 20px; padding: 18px 20px 16px; box-shadow: 0 14px 34px rgba(29,42,37,.08); }
+  .tl-when { font-size: 11.5px; letter-spacing: .24em; text-transform: uppercase; color: var(--gold); font-weight: 600; }
+  .tl-card h3 { font-weight: 500; font-style: italic; font-size: clamp(26px, 7vw, 34px); line-height: 1.15; color: var(--pine); margin: 4px 0 6px; }
+  .tl-time { font-weight: 600; color: var(--pine); }
+  .tl-venue { color: var(--muted); line-height: 1.35; margin-top: 2px; }
+  .tl-map { display: inline-flex; align-items: center; gap: 7px; margin-top: 12px; font-size: 12px; font-weight: 600; letter-spacing: .22em; text-transform: uppercase; color: var(--pine); text-decoration: none; border-bottom: 1px solid var(--gold); padding-bottom: 3px; }
+  .tl-map svg { width: 14px; height: 14px; }
+
   /* ---------- Details: night-garden video card ---------- */
   .date-sec { padding-left: 10px; padding-right: 10px; }
   .date-panel {
@@ -351,13 +364,13 @@
   <div class="cover-text">
     <p class="eyebrow" id="coverEyebrow">Assalamu Alaikum</p>
     <h1 class="cover-name" id="coverName">You&rsquo;re Invited</h1>
-    <p class="cover-sub">An invitation awaits you, to the<br><b>Nikkah Ceremony</b> of Jarjees &amp; Alishba</p>
+    <p class="cover-sub">An invitation awaits you, to the<br><b id="coverWhat">Nikkah Ceremony</b> of Jarjees &amp; Alishba</p>
   </div>
   <div class="env-stage">
     <div class="env" id="env">
       <div class="env-back"></div>
       <div class="letter">
-        <small>Nikkah Ceremony</small>
+        <small id="letterWhat">Nikkah Ceremony</small>
         <span class="script">Jarjees &amp; Alishba</span>
       </div>
       <div class="env-front"></div>
@@ -400,7 +413,7 @@
           <div class="card-text" id="cardText">
             <p class="lead" data-r style="--d:.1s">Together with our families, we request the honour of your presence at the</p>
 
-            <h1 class="title" data-split style="--d:.2s">Nikkah Ceremony</h1>
+            <h1 class="title" id="cardTitle" data-split style="--d:.2s">Nikkah Ceremony</h1>
             <p class="of" data-r style="--d:.6s">of</p>
 
             <div class="name script" id="groomName" data-write style="--d:.7s"></div>
@@ -435,13 +448,22 @@
     <div class="watermark" data-parallax="-0.18" aria-hidden="true">نكاح</div>
     <div class="wrap">
       <p class="eyebrow" data-r>Counting down to</p>
-      <h2 data-split style="--d:.1s">The Blessed Day</h2>
+      <h2 id="cdTitle" data-split style="--d:.1s">The Blessed Day</h2>
       <div class="count">
         <div data-r style="--d:.15s"><b class="num" id="cd"></b><small>Days</small></div>
         <div data-r style="--d:.25s"><b class="num" id="ch"></b><small>Hours</small></div>
         <div data-r style="--d:.35s"><b class="num" id="cm"></b><small>Minutes</small></div>
         <div data-r style="--d:.45s"><b class="num" id="cs"></b><small>Seconds</small></div>
       </div>
+    </div>
+  </section>
+
+  <!-- ============ TIMELINE (shown only when the guest is invited to more than one event) ============ -->
+  <section id="tlSec" hidden>
+    <div class="wrap">
+      <p class="eyebrow" data-r>You are invited to</p>
+      <h2 data-split style="--d:.1s">Our Celebrations</h2>
+      <ol class="tl" id="tl"></ol>
     </div>
   </section>
 
@@ -453,7 +475,7 @@
         <source src="media/date-bg.mp4" type="video/mp4">
       </video>
       <div class="date-in">
-        <p class="eyebrow" data-r>Nikkah Ceremony</p>
+        <p class="eyebrow" id="dEyebrow" data-r>Nikkah Ceremony</p>
         <h2 data-split style="--d:.1s">Save the Date</h2>
 
         <div class="date" data-r style="--d:.25s">
@@ -461,11 +483,7 @@
           <span class="date-rest"><b id="dWeekday"></b><span id="dMonth"></span></span>
         </div>
 
-        <div class="times" data-r style="--d:.4s">
-          <div><span>Gathering</span><b id="tGather"></b></div>
-          <i aria-hidden="true"></i>
-          <div><span>Dinner</span><b id="tDinner"></b></div>
-        </div>
+        <div class="times" id="times" data-r style="--d:.4s"></div>
 
         <div class="where" data-r style="--d:.55s">
           <span>Venue</span>
@@ -514,14 +532,35 @@ const INVITE = {
   groomParent: "S/o Muhammad Iqbal",
   bride: "Alishba Maryam",
   brideParent: "D/o Zain-ul-Abidin",
-  gathering: "2026-12-25T20:00",   // 25 December 2026, 8:00 PM
-  dinner:    "2026-12-25T22:00",   // 10:00 PM
-  venue: "Maskan Venue",
-  mapUrl: "https://www.google.com/maps/place/Maskan+Venue/data=!4m2!3m1!1s0x0:0x45b5fefa2ccbb704"
+  brideParent: "D/o Zain-ul-Abidin"
 };
+/* The three events. Each guest sees only the ones ticked for them in the Google Sheet
+   (columns "signature", "masjid", "main event"). Nothing ticked = main event only. */
+const EVENTS = {
+  signature: {
+    title: "Signature Ceremony", headline: "Signature Ceremony",
+    start: "2026-12-23T21:00", hours: 3, label: "Time",
+    venue: "Amor Ballroom", area: "F.B. Area, Block 20",
+    mapUrl: "https://www.google.com/maps?geocode=KU-_UT0AP7M-MVO_Oa2ENvV8&daddr=W3RJ%2BF73,+Federal+B+Area+Ancholi+Block+20+Gulberg+Town,+Karachi"
+  },
+  masjid: {
+    title: "Nikkah at the Masjid", headline: "Nikkah Ceremony",
+    start: "2026-12-25T13:15", hours: 1, label: "After Namaz-e-Jummah",
+    venue: "Masjid-e-Aqsa", area: "Sector 11-F, North Karachi",
+    mapUrl: "https://www.google.com/maps?geocode=KdGjMYPFQLM-MRes3Hb9VEnQ&daddr=102+Norani+Eid+Gah+Rd,+Sector+11-F+Sector+11+F+North+Karachi,+Karachi"
+  },
+  main: {
+    title: "Nikkah Ceremony", headline: "Nikkah Ceremony",
+    start: "2026-12-25T20:00", dinner: "2026-12-25T22:00", hours: 4, label: "Gathering",
+    venue: "Maskan Venue", area: "",
+    mapUrl: "https://www.google.com/maps/place/Maskan+Venue/data=!4m2!3m1!1s0x0:0x45b5fefa2ccbb704"
+  }
+};
+const EVENT_ORDER = ["signature", "masjid", "main"];   // by date and time
 /* ============================================================ */
 
 const $ = id => document.getElementById(id);
+let opened = false, headline = "Nikkah Ceremony", startAt = new Date(EVENTS.main.start);
 const root = document.documentElement;
 const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -535,7 +574,7 @@ function applyGuest(name) {
   if (name) {
     $("coverEyebrow").textContent = "A special invitation for";
     $("coverName").textContent = name;
-    document.title = `${name} — you are invited to our Nikkah Ceremony`;
+    document.title = `${name} — you are invited to our ${headline}`;
     dispatchEvent(new Event("resize"));           // the card re-measures now that a line was added
   }
   coverText.classList.remove("wait");
@@ -544,50 +583,102 @@ if (slug) {
   coverText.classList.add("wait");                // hold the greeting until we know the name
   const local = Object.prototype.hasOwnProperty.call(window.GUESTS || {}, slug) ? String(window.GUESTS[slug]) : "";
   let settled = false;
-  const settle = name => { if (!settled) { settled = true; applyGuest(name); } };
+  const settle = (name, keys) => { if (!settled) { settled = true; applyEvents(keys || []); applyGuest(name); } };
   window.__guestSheet = data => {
-    let found = "";
+    let found = "", keys = [];
     try {
+      // event columns are found by their header, so they can sit anywhere in the sheet
+      const labels = (data.table.cols || []).map(c => String(c.label || "").trim().toLowerCase());
+      const at = (word, fallback) => { const i = labels.findIndex(l => l.indexOf(word) > -1); return i < 0 ? fallback : i; };
+      const ix = { signature: at("sign", 4), masjid: at("masjid", 5), main: at("main", 6) };
+      const yes = c => !!c && (c.v === true || /^(true|yes|y|1|x|✓|✔)$/i.test(String(c.v == null ? "" : c.v).trim()));
       for (const row of data.table.rows) {
         const c = row.c || [], key = c[0] && c[0].v != null ? String(c[0].v).trim().toLowerCase() : "";
-        if (key === slug && c[1] && c[1].v != null) { found = String(c[1].v).trim(); break; }
+        if (key !== slug) continue;
+        if (c[1] && c[1].v != null) found = String(c[1].v).trim();
+        keys = EVENT_ORDER.filter(k => yes(c[ix[k]]));
+        break;
       }
     } catch (err) {}
-    settle(found || local);
+    settle(found || local, keys);
   };
   const tag = document.createElement("script");
-  tag.src = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:json;responseHandler:__guestSheet&headers=1&range=A:B&_=${Date.now()}`;
+  tag.src = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:json;responseHandler:__guestSheet&headers=1&range=A:G&_=${Date.now()}`;
   tag.onerror = () => settle(local);
   document.head.appendChild(tag);
   setTimeout(() => settle(local), 4000);          // slow or blocked: fall back rather than wait
 }
 
 /* ---------- Fill in the details ---------- */
-const start = new Date(INVITE.gathering), dinner = new Date(INVITE.dinner);
 const fmtTime = d => d.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" }).replace(":00", "");
-const weekday = start.toLocaleDateString("en-GB", { weekday: "long" });
-const monthYear = start.toLocaleDateString("en-GB", { month: "long", year: "numeric" });
-const fullDate = `${weekday}, ${start.getDate()} ${monthYear}`;
 const set = (id, v) => $(id).textContent = v;
-set("groomName", INVITE.groom);   set("groomParent", INVITE.groomParent);
-set("brideName", INVITE.bride);   set("brideParent", INVITE.brideParent);
-set("heroDate", `${start.getDate()} ${monthYear}`);
-set("dWeekday", weekday); set("dDay", start.getDate()); set("dMonth", monthYear);
-set("tGather", fmtTime(start)); set("tDinner", fmtTime(dinner)); set("venue", INVITE.venue);
-set("footDate", `${fullDate} · ${INVITE.venue}`);
-$("mapBtn").href = INVITE.mapUrl;
-
 const pad = n => String(n).padStart(2, "0");
 const stamp = d => `${d.getFullYear()}${pad(d.getMonth() + 1)}${pad(d.getDate())}T${pad(d.getHours())}${pad(d.getMinutes())}00`;
-$("calBtn").href = "https://calendar.google.com/calendar/render?action=TEMPLATE"
-  + "&text=" + encodeURIComponent(`Nikkah Ceremony of ${INVITE.groom} & ${INVITE.bride}`)
-  + "&dates=" + stamp(start) + "/" + stamp(new Date(dinner.getTime() + 2 * 3600e3))
-  + "&location=" + encodeURIComponent(INVITE.venue)
-  + "&details=" + encodeURIComponent(`Gathering ${fmtTime(start)} · Dinner ${fmtTime(dinner)}\n${INVITE.mapUrl}`);
+const mk = (tag, cls, text) => { const el = document.createElement(tag); if (cls) el.className = cls; if (text != null) el.textContent = text; return el; };
+set("groomName", INVITE.groom);   set("groomParent", INVITE.groomParent);
+set("brideName", INVITE.bride);   set("brideParent", INVITE.brideParent);
+for (const k of EVENT_ORDER) {
+  const ev = EVENTS[k], s = ev.s = new Date(ev.start);
+  ev.weekday = s.toLocaleDateString("en-GB", { weekday: "long" });
+  ev.monthYear = s.toLocaleDateString("en-GB", { month: "long", year: "numeric" });
+  ev.fullDate = `${ev.weekday}, ${s.getDate()} ${ev.monthYear}`;
+  ev.timeLine = ev.dinner ? `Gathering ${fmtTime(s)} · Dinner ${fmtTime(new Date(ev.dinner))}`
+              : ev.label === "Time" ? fmtTime(s) : `${ev.label} · ${fmtTime(s)}`;
+}
+
+/* Show exactly the events this guest is invited to.
+   One event: the page is about that event. Two or three: a timeline is added, in date order. */
+function applyEvents(keys) {
+  const list = EVENT_ORDER.filter(k => keys.indexOf(k) > -1).map(k => EVENTS[k]);
+  if (!list.length) list.push(EVENTS.main);
+  const first = list[0];
+  const top = list.indexOf(EVENTS.main) > -1 ? EVENTS.main : list[list.length - 1];   // the event the big card is about
+  const days = list.map(e => e.s.getDate()).filter((d, i, a) => a.indexOf(d) === i);
+
+  headline = top.headline;
+  set("coverWhat", headline); set("letterWhat", headline); set("dEyebrow", headline);
+  document.title = `Jarjees & Alishba — ${headline}`;
+  splitEl($("cardTitle"), headline);
+  set("heroDate", `${days.join(" & ")} ${top.monthYear}`);
+  set("footDate", days.length > 1 ? `${days.join(" & ")} ${top.monthYear}` : list.length > 1 ? top.fullDate : `${top.fullDate} · ${top.venue}`);
+
+  // countdown runs to the first event the guest is invited to
+  startAt = first.s;
+  splitEl($("cdTitle"), first.s.getDate() === EVENTS.main.s.getDate() ? "The Blessed Day" : first.title);
+
+  // the night-garden card
+  set("dWeekday", top.weekday); set("dDay", top.s.getDate()); set("dMonth", top.monthYear); set("venue", top.venue);
+  const times = $("times"); times.textContent = "";
+  const cell = (label, d) => { const c = mk("div"); c.append(mk("span", "", label), mk("b", "", fmtTime(d))); return c; };
+  times.append(cell(top.label, top.s));
+  if (top.dinner) { const bar = mk("i"); bar.setAttribute("aria-hidden", "true"); times.append(bar, cell("Dinner", new Date(top.dinner))); }
+  $("mapBtn").href = top.mapUrl;
+  $("calBtn").href = "https://calendar.google.com/calendar/render?action=TEMPLATE"
+    + "&text=" + encodeURIComponent(`${top.headline} of ${INVITE.groom} & ${INVITE.bride}`)
+    + "&dates=" + stamp(top.s) + "/" + stamp(new Date(top.s.getTime() + top.hours * 3600e3))
+    + "&location=" + encodeURIComponent(top.venue)
+    + "&details=" + encodeURIComponent(`${top.timeLine}\n${top.mapUrl}`);
+
+  // timeline
+  const tl = $("tl"); tl.textContent = "";
+  $("tlSec").hidden = list.length < 2;
+  if (list.length > 1) list.forEach((ev, n) => {
+    const li = mk("li", "tl-item"); li.setAttribute("data-r", ""); li.style.setProperty("--d", (.15 + n * .14) + "s");
+    const box = mk("div", "tl-card");
+    const a = mk("a", "tl-map", "Get Directions"); a.href = ev.mapUrl; a.target = "_blank"; a.rel = "noopener";
+    box.append(mk("p", "tl-when", `${ev.weekday} · ${ev.s.getDate()} ${ev.monthYear}`), mk("h3", "", ev.title),
+               mk("p", "tl-time", ev.timeLine), mk("p", "tl-venue", ev.area ? `${ev.venue}, ${ev.area}` : ev.venue), a);
+    li.append(box); tl.append(li);
+    if (opened) io.observe(li);
+  });
+  if (typeof tick === "function") tick();
+  dispatchEvent(new Event("resize"));               // the card re-measures in case the heading changed
+}
 
 /* ---------- Split headings into letters for the reveal ---------- */
-document.querySelectorAll("[data-split]").forEach(el => {
-  const text = el.textContent.trim(); let i = 0;
+function splitEl(el, text) {
+  if (el.getAttribute("aria-label") === text) return;
+  let i = 0;
   el.setAttribute("aria-label", text); el.textContent = "";
   text.split(/\s+/).forEach((word, n, all) => {
     const w = document.createElement("span"); w.className = "w"; w.setAttribute("aria-hidden", "true");
@@ -598,7 +689,9 @@ document.querySelectorAll("[data-split]").forEach(el => {
     el.appendChild(w);
     if (n < all.length - 1) el.appendChild(document.createTextNode(" "));
   });
-});
+}
+document.querySelectorAll("[data-split]").forEach(el => splitEl(el, el.textContent.trim()));
+applyEvents(["main"]);                              // until the guest's own list arrives
 
 /* ---------- Script names: wrap so they can be "written" in left to right ---------- */
 document.querySelectorAll("[data-write]").forEach(el => {
@@ -618,7 +711,7 @@ function roll(el, v) {
   if (old) { old.className = "exit"; setTimeout(() => old.remove(), 720); }
 }
 function tick() {
-  const s = Math.max(0, Math.floor((start - Date.now()) / 1000));
+  const s = Math.max(0, Math.floor((startAt - Date.now()) / 1000));
   roll($("cd"), String(Math.floor(s / 86400)));
   roll($("ch"), pad(Math.floor(s % 86400 / 3600)));
   roll($("cm"), pad(Math.floor(s % 3600 / 60)));
@@ -763,6 +856,7 @@ $("openBtn").addEventListener("click", () => {
   kick($("sceneVideo"));
   if (!reduced) { const dv = $("dateVideo"); dv.muted = true; const pr = dv.play(); if (pr && pr.then) pr.then(() => dv.pause()).catch(() => {}); }
   setTimeout(() => {
+    opened = true;
     root.classList.remove("locked");
     document.querySelectorAll("[data-r], [data-card], [data-split], [data-write], [data-line]").forEach(el => { if (!el.closest("#cardText")) io.observe(el); });
     requestAnimationFrame(frame);

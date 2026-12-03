@@ -14,15 +14,15 @@
 <meta property="og:site_name" content="Nikkah Invitation">
 <meta property="og:url" content="https://jarjees-alishba-nikkah.onrender.com/">
 <meta property="og:title" content="You're invited — Nikkah Ceremony of Jarjees &amp; Alishba">
-<meta property="og:description" content="Friday, 25 December 2026 · Maskan Venue. Tap to open your invitation.">
-<meta property="og:image" content="https://jarjees-alishba-nikkah.onrender.com/media/invite-preview-green.jpg">
-<meta property="og:image:secure_url" content="https://jarjees-alishba-nikkah.onrender.com/media/invite-preview-green.jpg">
+<meta property="og:description" content="You are warmly invited. Tap to open your invitation.">
+<meta property="og:image" content="https://jarjees-alishba-nikkah.onrender.com/media/invite-preview-general.jpg">
+<meta property="og:image:secure_url" content="https://jarjees-alishba-nikkah.onrender.com/media/invite-preview-general.jpg">
 <meta property="og:image:type" content="image/jpeg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Nikkah Ceremony of Jarjees and Alishba, 25 December 2026">
+<meta property="og:image:alt" content="Nikkah Ceremony of Jarjees and Alishba">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:image" content="https://jarjees-alishba-nikkah.onrender.com/media/invite-preview-green.jpg">
+<meta name="twitter:image" content="https://jarjees-alishba-nikkah.onrender.com/media/invite-preview-general.jpg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Parisienne&display=swap" rel="stylesheet">
@@ -247,7 +247,8 @@
   .dear { margin-top: 0; font-style: italic; font-size: 1.14em; color: var(--pine); text-wrap: balance; }
   .lead { margin: 8px auto 0; max-width: 20em; color: var(--muted); text-wrap: balance; }
   .title { margin: clamp(12px, 3.6vw, 22px) 0 2px; color: var(--pine); font-weight: 600; text-transform: uppercase; line-height: 1.05; font-size: clamp(42px, 12.5vw, 74px); letter-spacing: .14em; padding-left: .14em; }
-  .title .w { display: block; }
+  .title .w { display: block; white-space: nowrap; }
+  .title.long { font-size: clamp(28px, 9vw, 60px); letter-spacing: .08em; padding-left: .08em; }   /* long first word, e.g. SIGNATURE */
   .title .w:last-child { font-size: .4em; letter-spacing: .56em; padding-left: .56em; margin-top: .5em; color: var(--gold); font-weight: 500; }
   .of { display: flex; align-items: center; justify-content: center; gap: 14px; margin: clamp(8px, 2.6vw, 18px) 0 clamp(2px, 1vw, 8px); font-style: italic; color: var(--gold); }
   .of::before, .of::after { content: ""; width: 48px; height: 1px; background: currentColor; opacity: .6; }
@@ -642,12 +643,14 @@ function applyEvents(keys) {
   set("coverWhat", headline); set("letterWhat", headline); set("dEyebrow", headline);
   document.title = `Jarjees & Alishba — ${headline}`;
   splitEl($("cardTitle"), headline);
+  $("cardTitle").classList.toggle("long", headline.split(" ")[0].length > 7);
   set("heroDate", `${days.join(" & ")} ${top.monthYear}`);
   set("footDate", days.length > 1 ? `${days.join(" & ")} ${top.monthYear}` : list.length > 1 ? top.fullDate : `${top.fullDate} · ${top.venue}`);
 
-  // countdown runs to the first event the guest is invited to
-  startAt = first.s;
-  splitEl($("cdTitle"), first.s.getDate() === EVENTS.main.s.getDate() ? "The Blessed Day" : first.title);
+  // countdown runs to the Nikkah (its first part the guest is invited to); only a signature-only guest counts down to the signature
+  const nikkah = list.filter(e => e !== EVENTS.signature)[0] || first;
+  startAt = nikkah.s;
+  splitEl($("cdTitle"), nikkah === EVENTS.signature ? nikkah.title : "The Blessed Day");
 
   // the night-garden card
   set("dWeekday", top.weekday); set("dDay", top.s.getDate()); set("dMonth", top.monthYear); set("venue", top.venue);

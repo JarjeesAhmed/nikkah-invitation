@@ -592,9 +592,12 @@ if (slug) {
       const at = (word, fallback) => { const i = labels.findIndex(l => l.indexOf(word) > -1); return i < 0 ? fallback : i; };
       const ix = { signature: at("sign", 4), masjid: at("masjid", 5), main: at("main", 6) };
       const yes = c => !!c && (c.v === true || /^(true|yes|y|1|x|✓|✔)$/i.test(String(c.v == null ? "" : c.v).trim()));
+      // "old slug" column: links sent before the slugs became automatic keep working
+      const old = labels.findIndex(l => l.indexOf("old") > -1);
+      const val = c => c && c.v != null ? String(c.v).trim().toLowerCase() : "";
       for (const row of data.table.rows) {
-        const c = row.c || [], key = c[0] && c[0].v != null ? String(c[0].v).trim().toLowerCase() : "";
-        if (key !== slug) continue;
+        const c = row.c || [];
+        if (val(c[0]) !== slug && !(old > -1 && val(c[old]) === slug)) continue;
         if (c[1] && c[1].v != null) found = String(c[1].v).trim();
         keys = EVENT_ORDER.filter(k => yes(c[ix[k]]));
         break;
@@ -603,7 +606,7 @@ if (slug) {
     settle(found || local, keys);
   };
   const tag = document.createElement("script");
-  tag.src = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:json;responseHandler:__guestSheet&headers=1&range=A:G&_=${Date.now()}`;
+  tag.src = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:json;responseHandler:__guestSheet&headers=1&range=A:H&_=${Date.now()}`;
   tag.onerror = () => settle(local);
   document.head.appendChild(tag);
   setTimeout(() => settle(local), 4000);          // slow or blocked: fall back rather than wait
